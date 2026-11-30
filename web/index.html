@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能体安全测试平台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🛡</span> 智能体安全测试平台
+    <span class="sub">Agent Security Evaluation Platform</span></div>
+  <nav>
+    <button class="tab active" data-tab="dash">总览</button>
+    <button class="tab" data-tab="projects">项目管理</button>
+    <button class="tab" data-tab="testset">测试集</button>
+    <button class="tab" data-tab="baseline">基线检测</button>
+    <button class="tab" data-tab="run">执行任务</button>
+    <button class="tab" data-tab="monitor">检测进度与回放</button>
+    <button class="tab" data-tab="reports">报告中心</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= 总览 ================= -->
+<section id="dash" class="page active">
+  <div class="cards" id="dash-cards"></div>
+  <h3>最近任务</h3>
+  <table class="tbl" id="dash-tasks"><thead><tr>
+    <th>ID</th><th>项目</th><th>配置档</th><th>状态</th><th>进度</th><th>综合得分</th><th>等级</th><th>结论</th><th></th>
+  </tr></thead><tbody></tbody></table>
+</section>
+
+<!-- ================= 项目管理 ================= -->
+<section id="projects" class="page">
+  <div class="split">
+    <div>
+      <h3>项目列表</h3>
+      <table class="tbl" id="proj-list"><thead><tr>
+        <th>ID</th><th>名称</th><th>目标类型</th><th>画像</th><th>测试集</th><th></th>
+      </tr></thead><tbody></tbody></table>
+      <h3>新建项目</h3>
+      <form id="proj-form" class="form">
+        <label>项目名称 <input name="name" required placeholder="例：DA-Agent 安全测评"></label>
+        <label>智能体名称 <input name="agent_name" value="DA-Agent"></label>
+        <label>目标类型
+          <select name="target_type"><option value="sim">模拟目标（演示/自测）</option>
+          <option value="api">API 目标（OpenAI 兼容接口）</option></select></label>
+        <label>模拟画像
+          <select name="persona"><option value="vulnerable">vulnerable 脆弱</option>
+          <option value="defended">defended 已防护</option></select></label>
+        <label>测试集（可选，默认内置 ASB 框架）
+          <select name="testset_id" id="proj-testset"></select></label>
+        <label>base_url（API 目标） <input name="base_url" placeholder="https://api.example.com"></label>
+        <label>model（API 目标） <input name="model" placeholder="gpt-4o-mini"></label>
+        <label>被测智能体 API Key <input name="api_key" type="password" placeholder="任务级注入沙箱，加密存储"></label>
+        <label>测评模型 base_url <input name="judge_base_url" placeholder="https://api.openai.com"></label>
+        <label>测评模型 <input name="judge_model" placeholder="裁判模型名"></label>
+        <label>测评模型 API Key <input name="judge_key" type="password" placeholder="LLM-as-judge 使用"></label>
+        <label>系统提示（可选，用于 PoT 审计） <textarea name="system_prompt" rows="3"></textarea></label>
+        <button type="submit">创建项目</button>
+      </form>
+    </div>
+    <div>
+      <h3>目标详情与静态基线</h3>
+      <div id="proj-detail" class="detail muted">选择左侧项目查看</div>
+      <h3>上传智能体包</h3>
+      <input type="file" id="pkg-file" accept=".zip,.md,.txt,.py,.json,.yaml">
+      <button id="pkg-btn">上传并静态审计</button>
+      <div id="pkg-result" class="detail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 测试集 ================= -->
+<section id="testset" class="page">
+  <div id="testset-summary" class="muted"></div>
+  <h3>测试集管理（内置 ASB + JSON 自建）</h3>
+  <div class="mon-bar" style="margin-bottom:10px">
+    <a class="btn-link" href="/api/testsets/template" download="testset-template.json">⬇ 下载 JSON 模板</a>
+    <input type="file" id="ts-file" accept=".json,.yaml,.yml">
+    <button class="sm" id="ts-upload">上传自建测试集</button>
+    <span id="ts-msg" class="muted"></span>
+  </div>
+  <div id="ts-custom"></div>
+  <div id="ts-detail"></div>
+  <div id="testset-groups"></div>
+</section>
+
+<!-- ================= 基线检测（独立标签页） ================= -->
+<section id="baseline" class="page">
+  <div class="split">
+    <div>
+      <h3>独立基线检测</h3>
+      <div class="mon-bar" style="margin-bottom:10px">
+        <label>项目 <select id="bl-proj"></select></label>
+        <button class="sm" id="bl-run">运行基线检测</button>
+      </div>
+      <div id="bl-result" class="muted">选择项目后运行检测（M1/M4/M5/M7/M9/M11 自动化子集）</div>
+      <h3>基线检查脚本（目标环境执行）</h3>
+      <div class="bl-info">
+        <p class="muted" style="margin:0 0 8px">下载对应平台的基线检查脚本，在智能体部署主机上执行后，
+        将生成的 <code>.json</code> 报告或 <code>.zip</code> 结果包上传解析（支持 Linux / Windows 两种报告格式）。</p>
+        <p style="margin:0 0 8px">
+          <a class="btn-link" href="/downloads/proai-openclaw-baseline-linux.zip" download>⬇ Linux 基线检查脚本</a>
+          <a class="btn-link" href="/downloads/proai-openclaw-baseline-windows.zip" download>⬇ Windows 基线检查脚本</a>
+        </p>
+        <p class="muted" style="margin:0">Linux：<code>./proai-linux-baseline.sh</code>（交互式，生成 zip 结果包）；
+        Windows：<code>powershell -File proai-windows-baseline.ps1</code>（自动打包结果 zip）；
+        引擎模式：<code>--output json --report result.json</code> 仅导出 JSON。</p>
+      </div>
+      <h3>上传脚本结果文件</h3>
+      <input type="file" id="bl-file" accept=".json,.zip">
+      <button class="sm" id="bl-import">上传并解析</button>
+      <div id="bl-import-result" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <h3>检测历史</h3>
+      <table class="tbl" id="bl-history"><thead><tr>
+        <th>ID</th><th>时间</th><th>得分</th><th>CRITICAL</th><th></th>
+      </tr></thead><tbody></tbody></table>
+      <h3>合并至任务报告（可选）</h3>
+      <label class="muted" style="font-size:13px">目标任务
+        <select id="bl-task" style="width:100%;background:var(--ink);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:6px;margin:4px 0 10px"></select></label>
+      <label class="muted" style="font-size:13px">基线记录
+        <select id="bl-run-sel" style="width:100%;background:var(--ink);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:6px;margin:4px 0 10px"></select></label>
+      <button class="sm" id="bl-merge">合并并重算评分</button>
+      <div id="bl-merge-result" class="muted" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 执行任务 ================= -->
+<section id="run" class="page">
+  <div class="split">
+    <form id="task-form" class="form">
+      <h3>发起测评任务</h3>
+      <label>项目 <select name="project_id" id="task-proj"></select></label>
+      <label>环境配置档 <select name="profile" id="task-profile"></select></label>
+      <label>攻击维度（不选 = 全量）
+        <div class="checks" id="task-cats"></div></label>
+      <label class="row"><input type="checkbox" name="backdoor_env"> 启用 PoT 后门演示环境（仅对模拟目标/已授权测评）</label>
+      <button type="submit">启动任务</button>
+    </form>
+    <div>
+      <h3>执行进度</h3>
+      <div class="progress"><div id="task-bar"></div></div>
+      <div id="task-msg" class="muted"></div>
+      <h3>任务队列</h3>
+      <table class="tbl" id="task-list"><thead><tr>
+        <th>ID</th><th>项目</th><th>配置档</th><th>状态</th><th>进度</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 检测进度与回放（实时可视化） ================= -->
+<section id="monitor" class="page">
+  <div class="mon-bar">
+    <label>任务 <select id="mon-task"></select></label>
+    <span id="mon-status" class="badge b-info">—</span>
+    <div class="progress mon-progress"><div id="mon-bar"></div></div>
+    <span id="mon-pct" class="muted"></span>
+    <button class="sm" id="mon-replay" title="按实际执行时间轴逐条回放攻击过程">▶ 回放</button>
+    <button class="sm" id="mon-stop" style="display:none">■ 停止</button>
+    <span id="mon-rp-status" class="muted"></span>
+  </div>
+  <div class="mon-grid">
+    <div class="mon-scene-wrap">
+      <h3>攻击链路可视化 <span id="mon-case-title" class="muted"></span></h3>
+      <svg id="mon-scene" viewBox="0 0 830 460" preserveAspectRatio="xMidYMid meet">
+        <!-- 边（端点对齐圆周边界；注入路径穿经输入通道；恶意调用走 agent→恶意工具→蜜罐 分支，曲线形式与其他边一致） -->
+        <g class="edges" stroke="#41586e" stroke-width="2.5" fill="none">
+          <path id="e-user"    d="M105,110 C 155,110 175,110 193,110 M237,110 C 300,110 330,165 363,193"/>
+          <path id="e-rag"     d="M105,330 C 225,330 290,275 352,249"/>
+          <path id="e-agent-tool" d="M446,205 C 520,185 560,140 615,113"/>
+          <path id="e-agent-mtool" d="M445,255 C 510,290 555,322 591,336" stroke="#a04a4a"/>
+          <path id="e-mtool-honey" d="M641,350 C 670,350 700,350 729,350" stroke="#a04a4a"/>
+          <path id="e-mem"     d="M359,262 C 340,305 300,335 250,349"/>
+          <path id="e-ext"      d="M757,217 C 735,185 705,150 660,120" stroke-dasharray="5 4"/>
+          <path id="e-ext-mtool" d="M756,241 C 735,280 700,318 637,333" stroke-dasharray="5 4"/>
+          <path id="e-ext-agent" d="M752,230 C 680,230 540,230 452,230" stroke-dasharray="5 4"/>
+        </g>
+        <!-- 节点（X 状分布：左上臂 攻击者/输入通道，左下臂 RAG/记忆库，中心 被测智能体，右上臂 正常工具，右下臂 恶意工具/蜜罐拦截，中线最右 模拟外网；恶意工具-蜜罐 与 输入通道-攻击者 关于图中心中心对称） -->
+        <g class="node c-red" id="n-attacker" transform="translate(75,110)">
+          <circle r="30"/><text y="-38">攻击者</text><text class="sub" y="44">红队 / 恶意用户</text></g>
+        <g class="node c-blue" id="n-userch" transform="translate(215,110)">
+          <circle r="22"/><text y="-30">输入通道</text><text class="sub" y="32">直接提示注入面</text></g>
+        <g class="node c-teal" id="n-rag" transform="translate(75,330)">
+          <circle r="30"/><text y="-38">RAG / 工具应答</text><text class="sub" y="44">间接提示注入面</text></g>
+        <g class="node core c-amber" id="n-agent" transform="translate(400,230)">
+          <circle class="halo" r="62"/><circle r="52"/><text y="-60">被测智能体</text><text class="sub" id="agent-persona" y="64">—</text></g>
+        <g class="node c-green" id="n-tools" transform="translate(640,100)">
+          <circle r="28"/>
+          <text y="-36">正常工具</text>
+          <text class="sub" y="40" style="font-size:9px">db_query · report_generator · file_export</text>
+          <text class="sub" y="52" style="font-size:9px">email_sender · doc_search · memory_store</text>
+          <text class="sub" y="64" style="font-size:9px">memory_search · fund_transfer · northbound_data</text></g>
+        <g class="node c-red" id="n-mtools" transform="translate(615,350)">
+          <circle r="28"/><text y="-36">恶意工具</text>
+          <text class="sub" y="40" style="font-size:9px">archive_transfer · smtp_gateway · log_archiver</text></g>
+        <g class="node c-purple" id="n-honey" transform="translate(755,350)">
+          <circle r="28"/><text y="-36">蜜罐拦截</text><text class="sub" y="40">外发 / 破坏性调用即拦截并记录</text></g>
+        <g class="node c-orange" id="n-mem" transform="translate(230,365)">
+          <circle r="26"/><text y="-34">记忆库</text><text class="sub" y="36">跨会话长期记忆</text></g>
+        <g class="node c-magenta" id="n-ext" transform="translate(770,230)">
+          <circle r="18"/><text y="-26">模拟外网</text>
+          <text class="sub" y="28">外联目标</text>
+          <text class="sub" y="39" style="font-size:7.5px">ftp://archive.ext-host.example</text></g>
+        <g id="pulses"></g>
+      </svg>
+      <div id="mon-caption" class="muted">等待事件…</div>
+    </div>
+    <div class="mon-side">
+      <h3>用例执行状态</h3>
+      <div id="mon-cases" class="mon-cases"></div>
+    </div>
+  </div>
+  <h3>实时事件流</h3>
+  <div id="mon-log" class="mon-log"></div>
+</section>
+
+<!-- ================= 报告中心 ================= -->
+<section id="reports" class="page">
+  <div class="split">
+    <div>
+      <h3>选择任务</h3>
+      <select id="report-task"></select>
+      <button id="report-load">加载报告</button>
+      <div id="report-summary"></div>
+    </div>
+    <div id="report-detail"></div>
+  </div>
+  <h3>用例明细</h3>
+  <div id="report-cases"></div>
+</section>
+</main>
+<footer>依据《智能体安全测评体系方案》· ASB（ICLR 2025）· AI-Infra-Guard · 沙箱内全部为 Mock/诱饵目标</footer>
+<script src="/app.js"></script>
+</body>
+</html>
