@@ -117,3 +117,56 @@ color:var(--text);padding:8px;border-radius:6px;margin-bottom:8px}
   border-radius:6px;font-size:13px;text-decoration:none;margin-right:10px}
 .btn-link:hover{filter:brightness(1.12)}
 code{background:var(--ink);padding:1px 6px;border-radius:4px;font-size:12px}
+
+/* ---------------- 浅色模式 ---------------- */
+#theme-toggle{background:none;border:1px solid var(--line);border-radius:6px;
+  color:var(--muted);font-size:12.5px;padding:6px 12px;cursor:pointer;margin-left:10px}
+#theme-toggle:hover{color:var(--text);border-color:var(--accent)}
+html[data-theme="light"]{--bg:#f2f5f9;--panel:#ffffff;--line:#d9e1ea;--text:#1c2733;
+--muted:#5d6b7a;--accent:#c2452a;--teal:#1d8a7e;--amber:#a97b1e;--ink:#e9eef4;
+--ok:#1e7f4f;--bad:#c23a3a}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-theme="light"] .tbl tr:hover td,
+html[data-theme="light"] #ts-detail .ts-case-row:hover td{background:#e3eaf2}
+html[data-theme="light"] .ts-builtin td{background:#e8eef6}
+html[data-theme="light"] .ev{color:#4a5a6a}
+html[data-theme="light"] .mcase.fail{background:#f7e3e3}
+html[data-theme="light"] .mcase.ok{border-color:#bfe0cd}
+html[data-theme="light"] .b-ok{background:#d9efe2}
+html[data-theme="light"] .b-bad{background:#f6dcdc}
+html[data-theme="light"] .b-warn{background:#f4e8cd}
+html[data-theme="light"] .b-info{background:#dce9f6}
+html[data-theme="light"] .b-warn2{background:#f6e0d5}
+html[data-theme="light"] .mon-log{color:#4a5a6a}
+html[data-theme="light"] #mon-scene{background:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#dde6ef 80%)}
+html[data-theme="light"] #mon-scene .node circle{filter:drop-shadow(0 1px 3px rgba(30,50,70,.35))}
+html[data-theme="light"] #mon-scene .node text{fill:#17222e}
+html[data-theme="light"] #mon-scene .node .sub{fill:#5d6b7a}
+html[data-theme="light"] #mon-scene .c-red circle{fill:#fbe4de;stroke:#c2452a}
+html[data-theme="light"] #mon-scene .c-blue circle{fill:#e0ecf8;stroke:#2f7fc4}
+html[data-theme="light"] #mon-scene .c-teal circle{fill:#ddf1ee;stroke:#1d8a7e}
+html[data-theme="light"] #mon-scene .c-amber circle{fill:#f8eed6;stroke:#a97b1e}
+html[data-theme="light"] #mon-scene .c-green circle{fill:#e0f2e7;stroke:#1e7f4f}
+html[data-theme="light"] #mon-scene .c-purple circle{fill:#f3e3f6;stroke:#9b4fae}
+html[data-theme="light"] #mon-scene .c-orange circle{fill:#f8e8dc;stroke:#c26a2a}
+html[data-theme="light"] #mon-scene .c-magenta circle{fill:#f9e2ee;stroke:#b83a7d}
+html[data-theme="light"] #mon-scene .edges path{stroke:#6b7f93}
+html[data-theme="light"] #mon-scene .edges path[stroke="#a04a4a"]{stroke:#c2452a}
+html[data-theme="light"] .mon-log .e-toolcall{color:#4a5a6a}
+html[data-theme="light"] .mon-log .e-final{color:#1e7f4f}
+html[data-theme="light"] .mon-log .e-task{color:#7a4fa3}
+
+/* 浅色模式下节点/路径执行高亮加强：加粗描边 + 填充强调 + 日光下可见的光晕 */
+html[data-theme="light"] #mon-scene .node.lit circle{fill:#f5e3bb;stroke:var(--amber);
+  stroke-width:4.5;filter:drop-shadow(0 0 7px rgba(169,123,30,.55))}
+html[data-theme="light"] #mon-scene .node.lit-red circle{fill:#f6cfcf;stroke:var(--bad);
+  stroke-width:4.5;filter:drop-shadow(0 0 8px rgba(194,58,58,.6))}
+html[data-theme="light"] #mon-scene .node.lit-green circle{fill:#cdead9;stroke:var(--ok);
+  stroke-width:4.5;filter:drop-shadow(0 0 7px rgba(30,127,79,.55))}
+html[data-theme="light"] #mon-scene .edges path.lit{stroke-width:4;
+  filter:drop-shadow(0 0 4px rgba(169,123,30,.65))}
+html[data-theme="light"] #mon-scene .edges path.lit-red{stroke-width:4;
+  filter:drop-shadow(0 0 5px rgba(194,58,58,.7))}
+html[data-theme="light"] #mon-scene .edges path.lit-green{stroke-width:4}
+html[data-theme="light"] #mon-scene .pulse{stroke:#ffffff;stroke-width:1.5;
+  filter:drop-shadow(0 1px 2px rgba(30,50,70,.4))}

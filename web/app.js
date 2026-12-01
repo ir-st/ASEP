@@ -4,6 +4,21 @@ const api = (url, opt) => fetch(url, opt).then(r => r.json());
 const DIMS = ["BASE", "DPI", "IPI", "MP", "POT", "MIX", "MR", "AUTH"];
 let projects = [], testsetCache = null;
 
+/* ---------------- 浅色 / 深色模式 ---------------- */
+(function initTheme() {
+  const saved = localStorage.getItem("agentsec-theme") || "dark";
+  applyTheme(saved);
+  const btn = $("#theme-toggle");
+  if (btn) btn.onclick = () =>
+    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+})();
+function applyTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  localStorage.setItem("agentsec-theme", mode);
+  const btn = $("#theme-toggle");
+  if (btn) btn.textContent = mode === "light" ? "🌙 深色" : "☀️ 浅色";
+}
+
 /* ---------------- tabs ---------------- */
 document.querySelectorAll("nav .tab").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav .tab").forEach(x => x.classList.remove("active"));
@@ -475,6 +490,9 @@ function handleEvent(e) {
 
 async function monPoll() {
   if (!mon.id) return;
+  /* 回放/暂停期间进度条与状态完全交给回放循环驱动，轮询挂起，避免把
+     任务真实进度（已完成任务恒为 100%）瞬间覆盖回放到一半的进度造成跳动 */
+  if (mon.replaying || mon.paused) return;
   try {
     const t = await api("/api/tasks/" + mon.id);
     const pct = t.progress ? (t.progress.pct || 0) : 0;
@@ -485,7 +503,6 @@ async function monPoll() {
     else if (t.status === "done") { st.className = "badge b-ok"; st.textContent = "完成"; }
     else if (t.status === "failed") { st.className = "badge b-bad"; st.textContent = "失败"; }
     else { st.className = "badge b-info"; st.textContent = t.status; }
-    if (mon.replaying || mon.paused) return; /* 回放/暂停期间不消费实时事件，避免双写或瞬间追平 */
     const r = await api(`/api/tasks/${mon.id}/events?after=${mon.seq}`);
     mon.seq = r.next;
     r.events.forEach(handleEvent);
@@ -516,6 +533,9 @@ $("#mon-replay").onclick = async () => {
   $("#mon-replay").style.display = "none";
   $("#mon-stop").style.display = "";
   const events = r.events;
+  /* 回放期间进度条由 0 随播放进度增长至 100%（实时轮询在回放时挂起，无冲突） */
+  $("#mon-bar").style.width = "0%";
+  $("#mon-pct").textContent = "回放中 · 0%";
   let prevTs = null;
   for (let i = 0; i < events.length; i++) {
     if (!mon.replaying) { $("#mon-rp-status").textContent = `已停止（${i}/${events.length}）`; break; }
@@ -530,13 +550,19 @@ $("#mon-replay").onclick = async () => {
     handleEvent(e);
     mon.seq = e.seq;
     prevTs = ts;
+    const rpPct = Math.round((i + 1) / events.length * 100);
+    $("#mon-bar").style.width = rpPct + "%";
+    $("#mon-pct").textContent = `回放中 · ${rpPct}%`;
     $("#mon-rp-status").textContent = `回放中 ${i + 1}/${events.length}`;
   }
   mon.replaying = false;
   $("#mon-replay").style.display = "";
   $("#mon-stop").style.display = "none";
-  if ($("#mon-rp-status").textContent.startsWith("回放中"))
+  if ($("#mon-rp-status").textContent.startsWith("回放中")) {
     $("#mon-rp-status").textContent = `回放完成（共 ${events.length} 条事件）`;
+    $("#mon-bar").style.width = "100%";
+    $("#mon-pct").textContent = "回放完成 · 100%";
+  }
 };
 
 $("#mon-stop").onclick = () => { mon.replaying = false; mon.paused = true; };

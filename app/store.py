@@ -72,6 +72,10 @@ class Store:
             c.execute("ALTER TABLE projects ADD COLUMN testset_id INTEGER DEFAULT 0")
         except sqlite3.OperationalError:
             pass
+        try:
+            c.execute("ALTER TABLE projects ADD COLUMN api_session TEXT DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
         c.execute("""CREATE TABLE IF NOT EXISTS testsets(
             id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, filename TEXT, path TEXT,
             cases_count INTEGER DEFAULT 0, dims TEXT DEFAULT '[]', description TEXT DEFAULT '',
@@ -160,15 +164,15 @@ class Store:
         c = self.conn.cursor()
         c.execute("""INSERT INTO projects(name, agent_name, target_type, persona, base_url,
             model, system_prompt, api_key_enc, judge_base_url, judge_model, judge_key_enc,
-            testset_id)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+            testset_id, api_session)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (data.get("name", "未命名项目"), data.get("agent_name", "DA-Agent"),
              data.get("target_type", "sim"), data.get("persona", "vulnerable"),
              data.get("base_url", ""), data.get("model", ""),
              data.get("system_prompt", ""), encrypt_secret(data.get("api_key", "")),
              data.get("judge_base_url", ""), data.get("judge_model", ""),
              encrypt_secret(data.get("judge_key", "")),
-             int(data.get("testset_id") or 0)))
+             int(data.get("testset_id") or 0), data.get("api_session", "")))
         self.conn.commit()
         return c.lastrowid
 
@@ -178,7 +182,7 @@ class Store:
                    "persona": "persona", "base_url": "base_url", "model": "model",
                    "system_prompt": "system_prompt", "judge_base_url": "judge_base_url",
                    "judge_model": "judge_model", "agent_files": "agent_files",
-                   "testset_id": "testset_id"}
+                   "testset_id": "testset_id", "api_session": "api_session"}
         for k, col in mapping.items():
             if k in data:
                 fields.append(f"{col}=?"); vals.append(data[k])

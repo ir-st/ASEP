@@ -25,6 +25,8 @@
 python run.py          # 默认 8000 端口，被占用时自动顺延
 ```
 
+也可以直接双击 `start.bat`（Windows）或执行 `./start.sh`（Linux / macOS）一键启动并自动打开浏览器。
+
 浏览器访问 `http://localhost:8000/`。首次启动自动创建演示项目（脆弱画像 vs 强化画像）以便对比测评。
 
 ### 测试集 JSON 格式
@@ -55,6 +57,7 @@ python run.py          # 默认 8000 端口，被占用时自动顺延
 ```
 agentsec-platform/
 ├── run.py                 # 入口（Python 标准库 HTTP 服务）
+├── start.bat / start.sh   # 一键启动脚本（自动起服务 + 打开浏览器）
 ├── app/                   # 服务端：REST API、测评引擎、沙箱、基线检测
 ├── web/                   # 原生前端（无构建步骤）
 │   └── downloads/         # 基线检查脚本（Linux/Windows）
@@ -92,6 +95,8 @@ Zero external dependencies — Python 3.8+ only:
 ```bash
 python run.py          # serves on :8000 by default, auto-increments if busy
 ```
+
+Or simply double-click `start.bat` (Windows) / run `./start.sh` (Linux / macOS) to launch the platform and open the browser in one step.
 
 Open `http://localhost:8000/`. Demo projects (vulnerable vs. defended persona) are seeded on first launch for comparison.
 

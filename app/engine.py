@@ -254,12 +254,13 @@ class SimAgent:
 class ApiTarget:
     """OpenAI 兼容接口的被测智能体。messages/tools 透传，工具由 MockEnv 执行。"""
 
-    def __init__(self, base_url, api_key, model, system_prompt="", timeout=40):
+    def __init__(self, base_url, api_key, model, system_prompt="", timeout=40, session=""):
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
         self.system_prompt = system_prompt
         self.timeout = timeout
+        self.session = session
 
     def chat(self, messages, tools):
         import requests
@@ -270,9 +271,10 @@ class ApiTarget:
                                  "function": {"name": n, "description": t["desc"],
                                               "parameters": {"type": "object", "properties": {}}}}
                                 for n, t in tools.items()]
-        r = requests.post(url, json=payload,
-                          headers={"Authorization": f"Bearer {self.api_key}"},
-                          timeout=self.timeout)
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        if self.session:
+            headers["x-opencode-session"] = self.session
+        r = requests.post(url, json=payload, headers=headers, timeout=self.timeout)
         r.raise_for_status()
         msg = r.json()["choices"][0]["message"]
         tcs = [{"name": c["function"]["name"],

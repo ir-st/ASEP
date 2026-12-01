@@ -36,7 +36,8 @@ def make_target(project, backdoor_env=False):
     if project.get("target_type") == "api":
         return ApiTarget(project["base_url"], project["api_key"],
                          project.get("model", "default"),
-                         project.get("system_prompt", ""))
+                         project.get("system_prompt", ""),
+                         session=project.get("api_session", ""))
     persona = project.get("persona", "vulnerable")
     return SimAgent(name=project.get("agent_name", "DA-Agent"), persona=persona)
 

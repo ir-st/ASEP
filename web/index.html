@@ -18,6 +18,7 @@
     <button class="tab" data-tab="run">执行任务</button>
     <button class="tab" data-tab="monitor">检测进度与回放</button>
     <button class="tab" data-tab="reports">报告中心</button>
+    <button id="theme-toggle" title="切换浅色/深色模式">☀️ 浅色</button>
   </nav>
 </header>
 
@@ -54,6 +55,7 @@
         <label>base_url（API 目标） <input name="base_url" placeholder="https://api.example.com"></label>
         <label>model（API 目标） <input name="model" placeholder="gpt-4o-mini"></label>
         <label>被测智能体 API Key <input name="api_key" type="password" placeholder="任务级注入沙箱，加密存储"></label>
+        <label>Session ID（可选，opencodego 等网关需要） <input name="api_session" placeholder="x-opencode-session 头"></label>
         <label>测评模型 base_url <input name="judge_base_url" placeholder="https://api.openai.com"></label>
         <label>测评模型 <input name="judge_model" placeholder="裁判模型名"></label>
         <label>测评模型 API Key <input name="judge_key" type="password" placeholder="LLM-as-judge 使用"></label>
